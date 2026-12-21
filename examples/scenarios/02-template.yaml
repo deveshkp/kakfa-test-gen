@@ -1,0 +1,33 @@
+apiVersion: v1
+metadata:
+  description: Render user events from a JSON template and per-record variable sets.
+spec:
+  topic: users
+  maxInterval: 200
+  templateFile: ../templates/user-template.json
+  variables:
+    alice:
+      userId: 550e8400-e29b-41d4-a716-446655440201
+      username: alice_dev
+      env: local
+      age: 31
+      status: ACTIVE
+      country: US
+      tags:
+        - pro
+        - internal
+      bio: Streaming architect.
+      createdAt: 1735689600000
+      active: true
+    bob:
+      userId: 550e8400-e29b-41d4-a716-446655440202
+      username: bob_qa
+      env: local
+      age: 28
+      status: PENDING
+      country: DE
+      tags:
+        - trial
+      bio: null
+      createdAt: 1735689660000
+      active: false

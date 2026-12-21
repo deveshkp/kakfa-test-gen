@@ -1,0 +1,7 @@
+apiVersion: v1
+metadata:
+  description: Produce sample user events (including a tombstone) from a YAML dataset.
+spec:
+  topic: users
+  maxInterval: 250
+  datasetFile: ../datasets/users.yaml

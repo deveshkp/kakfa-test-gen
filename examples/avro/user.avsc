@@ -1,0 +1,101 @@
+{
+  "type": "record",
+  "name": "User",
+  "namespace": "io.kafkagen.examples",
+  "doc": "Represents a user account event.",
+  "fields": [
+    {
+      "name": "userId",
+      "type": {
+        "type": "string",
+        "logicalType": "uuid"
+      },
+      "doc": "Unique identifier for the user."
+    },
+    {
+      "name": "username",
+      "type": {
+        "type": "string",
+        "arg.properties": {
+          "regex": "[a-z][a-z0-9_]{5,12}"
+        }
+      },
+      "doc": "Public login handle."
+    },
+    {
+      "name": "email",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Optional contact email address."
+    },
+    {
+      "name": "age",
+      "type": {
+        "type": "int",
+        "arg.properties": {
+          "range": {
+            "min": 18,
+            "max": 90
+          }
+        }
+      },
+      "doc": "User age in years."
+    },
+    {
+      "name": "status",
+      "type": {
+        "type": "enum",
+        "name": "UserStatus",
+        "symbols": ["ACTIVE", "PENDING", "SUSPENDED"]
+      },
+      "doc": "Current account lifecycle status."
+    },
+    {
+      "name": "country",
+      "type": {
+        "type": "string",
+        "arg.properties": {
+          "options": ["US", "FR", "DE", "GB", "JP"]
+        }
+      },
+      "doc": "ISO 3166-1 alpha-2 country code."
+    },
+    {
+      "name": "tags",
+      "type": {
+        "type": "array",
+        "arg.properties": {
+          "iteration": 2
+        },
+        "items": {
+          "type": "string",
+          "arg.properties": {
+            "options": ["beta", "pro", "trial", "internal"]
+          }
+        }
+      },
+      "default": [],
+      "doc": "Labels assigned to the user."
+    },
+    {
+      "name": "bio",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Optional short profile biography."
+    },
+    {
+      "name": "createdAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Account creation timestamp in epoch milliseconds."
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "default": true,
+      "doc": "Whether the account is currently active."
+    }
+  ]
+}

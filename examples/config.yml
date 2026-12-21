@@ -1,0 +1,31 @@
+kafkagen:
+  # Optional global SSL settings applied across all contexts.
+  # truststore-location: /path/to/truststore.p12
+  insecure-ssl: false
+  current-context: local
+  contexts:
+    - name: local
+      context:
+        bootstrap-servers: localhost:9092
+        security-protocol: PLAINTEXT
+        registry-url: http://localhost:8081
+        group-id-prefix: kafkagen-local
+
+    # Example SASL_SSL + authenticated Schema Registry context:
+    # - name: dev-sasl
+    #   context:
+    #     bootstrap-servers: broker1.example.com:9093,broker2.example.com:9093
+    #     security-protocol: SASL_SSL
+    #     sasl-mechanism: SCRAM-SHA-512
+    #     sasl-jaas-config: >
+    #       org.apache.kafka.common.security.scram.ScramLoginModule required
+    #       username="YOUR_USERNAME"
+    #       password="YOUR_PASSWORD";
+    #     kafka-properties:
+    #       acks: all
+    #       # ssl.truststore.password: changeit
+    #     registry-url: https://schema-registry.example.com
+    #     registry-properties:
+    #       basic.auth.credentials.source: USER_INFO
+    #       basic.auth.user.info: "YOUR_API_KEY:YOUR_API_SECRET"
+    #     group-id-prefix: kafkagen-dev

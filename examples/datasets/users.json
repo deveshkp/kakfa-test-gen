@@ -1,0 +1,51 @@
+[
+  {
+    "key": "user-101",
+    "headers": {
+      "source": "kafkagen-example",
+      "correlation-id": "corr-101"
+    },
+    "timestamp": 1735689600000,
+    "value": {
+      "userId": "550e8400-e29b-41d4-a716-446655440101",
+      "username": "alice_w",
+      "email": "alice@example.com",
+      "age": 32,
+      "status": "ACTIVE",
+      "country": "US",
+      "tags": ["pro", "beta"],
+      "bio": "Platform engineer.",
+      "createdAt": 1735689600000,
+      "active": true
+    }
+  },
+  {
+    "key": "user-102",
+    "headers": {
+      "source": "kafkagen-example",
+      "correlation-id": "corr-102"
+    },
+    "timestamp": 1735689660000,
+    "value": {
+      "userId": "550e8400-e29b-41d4-a716-446655440102",
+      "username": "bob_smith",
+      "email": null,
+      "age": 27,
+      "status": "PENDING",
+      "country": "FR",
+      "tags": ["trial"],
+      "bio": null,
+      "createdAt": 1735689660000,
+      "active": false
+    }
+  },
+  {
+    "key": "user-101",
+    "headers": {
+      "source": "kafkagen-example",
+      "event-type": "user.deleted"
+    },
+    "timestamp": 1735689720000,
+    "value": null
+  }
+]

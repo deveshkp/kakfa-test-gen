@@ -1,0 +1,19 @@
+{
+  "key": "${userId}",
+  "headers": {
+    "source": "kafkagen-template",
+    "env": "${env}"
+  },
+  "value": {
+    "userId": "${userId}",
+    "username": "${username}",
+    "email": "${username}@example.com",
+    "age": "${age}",
+    "status": "${status}",
+    "country": "${country}",
+    "tags": "${tags}",
+    "bio": "${bio}",
+    "createdAt": "${createdAt}",
+    "active": "${active}"
+  }
+}

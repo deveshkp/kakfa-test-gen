@@ -1,0 +1,8 @@
+apiVersion: v1
+metadata:
+  description: Generate and produce random Avro user records using arg.properties rules.
+spec:
+  topic: users-avro
+  maxInterval: 100
+  avroFile: ../avro/user.avsc
+  iterations: 10

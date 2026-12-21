@@ -1,0 +1,94 @@
+#!/usr/bin/env sh
+set -e
+
+VERSION="1.0.0"
+JAR_NAME="kafkagen-${VERSION}.jar"
+
+# Resolve script directory cleanly even when invoked through symlinks.
+SCRIPT_PATH="$0"
+while [ -L "$SCRIPT_PATH" ]; do
+  SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd -P)
+  LINK_TARGET=$(readlink "$SCRIPT_PATH")
+  case "$LINK_TARGET" in
+    /*) SCRIPT_PATH="$LINK_TARGET" ;;
+    *)  SCRIPT_PATH="$SCRIPT_DIR/$LINK_TARGET" ;;
+  esac
+done
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd -P)
+ROOT_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd -P)
+
+# Locate the kafkagen shaded JAR.
+JAR_PATH=""
+if [ -n "${KAFKAGEN_JAR:-}" ]; then
+  if [ -f "$KAFKAGEN_JAR" ]; then
+    JAR_PATH="$KAFKAGEN_JAR"
+  else
+    printf 'Error: KAFKAGEN_JAR is set to "%s", but that file does not exist.\n' "$KAFKAGEN_JAR" >&2
+    exit 1
+  fi
+elif [ -f "$ROOT_DIR/target/$JAR_NAME" ]; then
+  JAR_PATH="$ROOT_DIR/target/$JAR_NAME"
+elif [ -f "$ROOT_DIR/lib/$JAR_NAME" ]; then
+  JAR_PATH="$ROOT_DIR/lib/$JAR_NAME"
+elif [ -f "$SCRIPT_DIR/$JAR_NAME" ]; then
+  JAR_PATH="$SCRIPT_DIR/$JAR_NAME"
+else
+  cat >&2 <<EOF
+Error: Could not find ${JAR_NAME}.
+Searched:
+  - ${ROOT_DIR}/target/${JAR_NAME}
+  - ${ROOT_DIR}/lib/${JAR_NAME}
+  - ${SCRIPT_DIR}/${JAR_NAME}
+Build the JAR with 'mvn clean package' from the repository root,
+or set KAFKAGEN_JAR to the path of ${JAR_NAME}.
+EOF
+  exit 1
+fi
+
+# Resolve a working Java 17+ executable.
+JAVA_BIN=""
+if [ -n "${JAVA_HOME:-}" ]; then
+  if [ -x "$JAVA_HOME/bin/java" ] && "$JAVA_HOME/bin/java" -version >/dev/null 2>&1; then
+    JAVA_BIN="$JAVA_HOME/bin/java"
+  else
+    printf 'Error: JAVA_HOME is set to "%s", but "%s/bin/java" is not a usable Java runtime.\n' "$JAVA_HOME" "$JAVA_HOME" >&2
+    exit 1
+  fi
+else
+  if PATH_JAVA=$(command -v java 2>/dev/null) && "$PATH_JAVA" -version >/dev/null 2>&1; then
+    JAVA_BIN="$PATH_JAVA"
+  elif [ -x "/opt/homebrew/opt/openjdk/bin/java" ] && "/opt/homebrew/opt/openjdk/bin/java" -version >/dev/null 2>&1; then
+    JAVA_BIN="/opt/homebrew/opt/openjdk/bin/java"
+  elif [ -x "/usr/local/opt/openjdk/bin/java" ] && "/usr/local/opt/openjdk/bin/java" -version >/dev/null 2>&1; then
+    JAVA_BIN="/usr/local/opt/openjdk/bin/java"
+  fi
+fi
+
+if [ -z "$JAVA_BIN" ]; then
+  cat >&2 <<EOF
+Error: Could not find a usable Java runtime (Java 17+ is required).
+Install OpenJDK 17+ (e.g. 'brew install openjdk' on macOS or via your OS package manager),
+and ensure 'java' is on PATH or JAVA_HOME is set.
+EOF
+  exit 1
+fi
+
+JAVA_VER_LINE=$("$JAVA_BIN" -version 2>&1 | head -n 1)
+JAVA_VER=$(printf '%s\n' "$JAVA_VER_LINE" | sed -n 's/.*"\([^"]*\)".*/\1/p')
+case "$JAVA_VER" in
+  1.*) JAVA_MAJOR=$(printf '%s\n' "$JAVA_VER" | cut -d. -f2) ;;
+  *)   JAVA_MAJOR=$(printf '%s\n' "$JAVA_VER" | cut -d. -f1 | cut -d- -f1 | cut -d+ -f1) ;;
+esac
+case "$JAVA_MAJOR" in
+  ''|*[!0-9]*) ;;
+  *)
+    if [ "$JAVA_MAJOR" -lt 17 ]; then
+      printf 'Error: Java 17+ is required, but "%s" reported version %s.\n' "$JAVA_BIN" "$JAVA_VER" >&2
+      printf 'Set JAVA_HOME to a Java 17+ installation or update your PATH.\n' >&2
+      exit 1
+    fi
+    ;;
+esac
+
+# shellcheck disable=SC2086
+exec "$JAVA_BIN" ${KAFKAGEN_JAVA_OPTS:-} -jar "$JAR_PATH" "$@"
